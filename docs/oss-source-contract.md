@@ -13,6 +13,7 @@ Same-function managed packages take priority when their actual capabilities fit.
 | Manifest | Package | Distribution policy |
 | --- | --- | --- |
 | `crates/ihat-identity-assertion-contracts/Cargo.toml` | `ihat-identity-assertion-contracts` | declared registry candidate; verify actual registry artifact |
+| `pyproject.toml` | `ihat-identity-contracts` | source/editable and standard wheel support; no PyPI release activation |
 
 Manifest versions and publish flags are declarations, not proof of published availability. Public npm exports and Rust implementation/docs belong to the manifests above; generated dist and sibling checkouts are not source-of-truth implementations.
 

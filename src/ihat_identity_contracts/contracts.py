@@ -22,7 +22,9 @@ CONTRACT_NAMES = (
     "owner-recovery-profile",
     "revocation-event",
 )
-_ROOT = Path(__file__).resolve().parents[2]
+_PACKAGE_ROOT = Path(__file__).resolve().parent
+# Wheels contain build-time copies; source/editable installs use the canonical files.
+_ROOT = _PACKAGE_ROOT if (_PACKAGE_ROOT / "schemas").is_dir() else _PACKAGE_ROOT.parents[1]
 _MAXIMUM_BYTES = 256 * 1024
 
 

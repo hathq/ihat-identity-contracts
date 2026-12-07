@@ -1,0 +1,2 @@
+include schemas/*-v1.schema.json
+include examples/*-v1.example.json
