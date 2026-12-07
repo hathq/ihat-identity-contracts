@@ -21,6 +21,23 @@ python3 -m venv .venv
 python3 -m pip install -e .
 ```
 
+Python source/editable installs and standard wheel installs are supported. The
+canonical JSON files remain in `schemas/` and `examples/`; wheel builds copy them
+into the package, and sdists retain the same canonical inputs. Installed wheels
+load their own data without a repository checkout. The ten synthetic examples
+exercise record validation only, not authentication or production trust.
+
+To verify a locally built wheel from outside the checkout:
+
+```sh
+python3 -m pip install /absolute/path/to/ihat_identity_contracts-0.1.0-py3-none-any.whl
+python3 -c 'from ihat_identity_contracts import CONTRACT_NAMES, load_example, validate_record; assert all(validate_record(n, load_example(n)) == [] for n in CONTRACT_NAMES)'
+```
+
+Wheel support does not enable PyPI publication. Python release configuration and
+actual published availability require separate review; Rust registry settings are
+unchanged.
+
 ## Examples and interface details
 
 ## Contracts
