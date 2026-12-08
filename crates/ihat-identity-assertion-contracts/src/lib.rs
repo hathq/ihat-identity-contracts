@@ -31,6 +31,8 @@ mod current_status;
 mod current_status_canonical;
 mod current_status_validation;
 mod error;
+#[cfg(feature = "experimental-mldsa-v2")]
+pub mod experimental_assertion_v2;
 mod model;
 mod validation;
 mod verifier;
