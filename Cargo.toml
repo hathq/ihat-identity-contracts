@@ -1,4 +1,26 @@
 
 [workspace]
-members = ["crates/ihat-identity-assertion-contracts"]
+members = [".", "crates/ihat-identity-assertion-contracts"]
 resolver = "3"
+
+[package]
+name = "ihat-identity-record-contracts"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+description = "iHAT v1 identity record and contextual acceptance contracts"
+repository = "https://github.com/hathq/ihat-identity-contracts"
+publish = false
+include = ["src/*.rs", "tests/*.rs", "schemas/*.json", "examples/*.json", "README.md", "LICENSE", "NOTICE"]
+
+[dependencies]
+# Pin the verified Zixcel source commit.
+zixcel-schema-validation = { git = "https://github.com/zixcel/zixcel-contracts.git", rev = "567d9db084fe162fef4f345a5456c9a33e53b76b", version = "=0.1.0" }
+serde_json = { version = "1.0.149", features = ["arbitrary_precision", "raw_value"] }
+sha2 = "0.11.3"
+hex = "0.4.3"
+time = { version = "0.3", features = ["parsing"] }
+
+[lints.rust]
+unsafe_code = "forbid"

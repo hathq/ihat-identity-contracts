@@ -11,10 +11,24 @@ Consumers supply their identity authority, storage and trust integrations.
 Run from the repository root:
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install -e .
+cargo test --locked --workspace --all-targets
 ```
+
+A Rust caller selects a known contract before validating it. Treat the payload as
+untrusted bytes, and use a byte limit appropriate for the caller:
+
+```rust
+use ihat_identity_record_contracts::{Contract, parse_object, validate_record};
+
+let kind = Contract::UserSession;
+let record = parse_object(kind.example().as_bytes(), 256 * 1024)?;
+validate_record(kind, &record)?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+For a real session or step-up decision, also use the contextual verifier with
+independently verified provider evidence, a trusted clock, and, for step-up, an
+atomic replay store. See the [verification profile](contract-verification.md).
 
 ## How to assess the result
 

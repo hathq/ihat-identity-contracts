@@ -28,11 +28,11 @@ JSON Schema cannot establish trust. A consumer also verifies:
 7. operation, Device, Workload and proof-key bindings equal the pending request;
 8. step-up evidence ID and nonce digest are consumed atomically only after all checks pass.
 
-The included Python verifier demonstrates issuer, audience, temporal, assurance, operation and in-process
-replay behavior for contract tests. `AcceptancePolicy.provider_evidence_verified` defaults to false and
+The Rust record verifier implements issuer, audience, temporal, assurance, operation and in-process
+replay behavior for contract tests. `AcceptancePolicy.independently_verified` defaults to false and
 must be set only after the owning adapter verifies signature/JWKS and Provider evidence. The same minimum
-assurance check applies to ordinary sessions and step-up evidence. Its in-memory ledger is not a production
-replay store. Production must use durable atomic state that survives restart and concurrent consumers.
+assurance check applies to ordinary sessions and step-up evidence. The caller supplies a `ReplayStore`. Its implementation must use durable atomic state that survives restart
+and concurrent consumers; the in-memory test store is for tests only.
 
 ## Assurance mapping
 

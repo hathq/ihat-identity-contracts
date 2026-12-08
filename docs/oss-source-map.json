@@ -45,6 +45,32 @@
         "implicit_bins": []
       },
       "declared_commands": {}
+    },
+    {
+      "manifest": "Cargo.toml",
+      "package": "ihat-identity-record-contracts",
+      "ecosystem": "rust",
+      "description": "iHAT v1 identity record and contextual acceptance contracts",
+      "interfaces": {
+        "lib": "src/lib.rs",
+        "features": {},
+        "bins": [],
+        "public_modules": [],
+        "public_reexports": [
+          "Contract",
+          "RecordError",
+          "parse_object",
+          "record_digest",
+          "validate_record",
+          "AcceptancePolicy",
+          "Assurance",
+          "ReplayStore",
+          "consume_step_up",
+          "verify_session"
+        ],
+        "implicit_bins": []
+      },
+      "declared_commands": {}
     }
   ],
   "schema_definitions": [
@@ -82,9 +108,8 @@
     "crates/ihat-identity-assertion-contracts/tests/revocation_cancellation_cleanup_wire.rs",
     "crates/ihat-identity-assertion-contracts/tests/revocation_ceremony_bounds.rs",
     "crates/ihat-identity-assertion-contracts/tests/revocation_execution_cancellation_wire.rs",
-    "requirements-test.txt",
-    "tests/test_acceptance.py",
-    "tests/test_schema_contracts.py"
+    "tests/acceptance.rs",
+    "tests/records.rs"
   ],
   "example_sources": [
     "examples/account-recovery-v1.example.json",
@@ -145,7 +170,13 @@
             },
             {
               "name": null,
-              "run": "cargo +1.97.1 test --locked --all-targets",
+              "run": "cargo +1.97.1 test --locked --workspace --all-targets",
+              "uses": null,
+              "condition": null
+            },
+            {
+              "name": null,
+              "run": "cargo +1.97.1 test --locked -p ihat-identity-assertion-contracts --all-targets --features experimental-mldsa-v2",
               "uses": null,
               "condition": null
             }
