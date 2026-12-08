@@ -19,3 +19,4 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.97.1 --profile minimal
       - run: cargo +1.97.1 test --locked --all-targets
+      - run: cargo +1.97.1 test --locked --all-targets --features experimental-mldsa-v2

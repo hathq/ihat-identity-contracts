@@ -30,3 +30,5 @@ Conformance fixtures contain checked synthetic contexts and deterministic sequen
 [Usage guide](docs/getting-started.md)
 
 [Schemas](schema) · [Implementation and public interfaces](src) · [Verification cases](tests) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [License](LICENSE) · [Attribution notices](NOTICE)
+
+Opt-in research only: [experimental v2 assertion](docs/experimental-assertion-v2.md).
