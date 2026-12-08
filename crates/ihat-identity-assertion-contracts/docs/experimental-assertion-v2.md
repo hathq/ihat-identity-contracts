@@ -20,6 +20,16 @@ build and v1 bytes are unchanged.
   signature field is never itself signed. ML-DSA operates on that complete
   message, not a digest passed in from another signing protocol.
 
+## Verification boundary
+
+Build the verification policy from trusted relying-party configuration. Do not
+derive the expected issuer, audience, service, key ID or epoch from the incoming
+assertion or let it choose its verification key. Supply trusted time.
+
+A successful `verify_at` confirms the signature, pinned context, and validity
+window. It does not authorize an action, prevent replay, or check current
+revocation status. Enforce these separately at the relying party.
+
 Conformance check:
 
 ```sh

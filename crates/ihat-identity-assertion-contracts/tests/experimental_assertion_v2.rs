@@ -84,39 +84,94 @@ fn signed_v2_round_trip_does_not_enable_v1() {
 }
 
 #[test]
-fn verify_rejects_tampering_wrong_keys_and_expired_assertions() {
+fn verify_rejects_tampering_and_wrong_keys() {
     let (value, pk) = signed();
     let (_, wrong_pk) = signed();
-    let pinned = policy(&value.key, &pk);
     assert_eq!(
         verify_at(&value, &policy(&value.key, &wrong_pk), NOW),
         Err(AssertionError::SignatureInvalid)
     );
-    assert_eq!(
-        verify_at(&value, &pinned, value.claims.expires_at_epoch_s),
-        Err(AssertionError::TimeInvalid)
-    );
     let mut changed = value.clone();
     changed.claims.device_id = "device:replaced".into();
     assert_eq!(
-        verify_at(&changed, &pinned, NOW),
+        verify_at(&changed, &policy(&value.key, &pk), NOW),
         Err(AssertionError::SignatureInvalid)
     );
-    changed = value.clone();
+    let mut changed = value;
     changed.key.epoch += 1;
-    assert_eq!(
-        verify_at(&changed, &pinned, NOW),
-        Err(AssertionError::ContextMismatch)
-    );
     assert_eq!(
         verify_at(&changed, &policy(&changed.key, &pk), NOW),
         Err(AssertionError::SignatureInvalid)
     );
-    changed.claims.audience = "other-service".into();
-    assert_eq!(
-        verify_at(&changed, &pinned, NOW),
-        Err(AssertionError::ContextMismatch)
-    );
+}
+
+#[test]
+fn each_changed_context_is_rejected_independently() {
+    type ContextMutation = fn(&mut DeviceIdentityAssertionV2);
+    let (value, pk) = signed();
+    let pinned = policy(&value.key, &pk);
+    let cases: [(&str, ContextMutation); 5] = [
+        ("epoch", |v| v.key.epoch += 1),
+        ("key id", |v| {
+            v.key.id = "identity-assertion:mldsa65:2".into();
+        }),
+        ("issuer", |v| {
+            v.claims.issuer = "https://other.example.test".into();
+        }),
+        ("audience", |v| v.claims.audience = "other-audience".into()),
+        ("service", |v| v.claims.service_id = "service:other".into()),
+    ];
+    for (field, mutate) in cases {
+        let mut changed = value.clone();
+        mutate(&mut changed);
+        assert_eq!(
+            verify_at(&changed, &pinned, NOW),
+            Err(AssertionError::ContextMismatch),
+            "{field}"
+        );
+    }
+}
+
+#[test]
+fn issued_at_is_inclusive_and_expiry_is_exclusive() {
+    let (value, pk) = signed();
+    let pinned = policy(&value.key, &pk);
+    let issued = value.claims.issued_at_epoch_s;
+    let expires = value.claims.expires_at_epoch_s;
+    for valid in [issued, expires - 1] {
+        assert_eq!(verify_at(&value, &pinned, valid), Ok(()));
+    }
+    for invalid in [issued - 1, expires] {
+        assert_eq!(
+            verify_at(&value, &pinned, invalid),
+            Err(AssertionError::TimeInvalid)
+        );
+    }
+}
+
+#[test]
+fn decoder_enforces_bounds_and_closed_fields() {
+    let (value, _) = signed();
+    let wire_limit = 16_384;
+    let mut at_limit = serde_json::to_vec(&value).expect("serialize");
+    at_limit.resize(wire_limit, b' ');
+    assert_eq!(decode_strict(&at_limit), Ok(value.clone()));
+    at_limit.push(b' ');
+    assert_eq!(decode_strict(&at_limit), Err(AssertionError::InputTooLarge));
+    assert_eq!(decode_strict(b""), Err(AssertionError::InputTooLarge));
+
+    let wire = serde_json::to_string(&value).expect("serialize");
+    let claims = wire.replacen(r#""claims":{"#, r#""claims":{"unknown":true,"#, 1);
+    let key = wire.replacen(r#""key":{"#, r#""key":{"epoch":2,"#, 1);
+    let top = format!(r#"{{"suite":"ML-DSA-65",{}"#, &wire[1..]);
+    let trailing = format!("{wire}{{}}");
+    for malformed in [claims, key, top, trailing] {
+        assert_ne!(malformed, wire);
+        assert_eq!(
+            decode_strict(malformed.as_bytes()),
+            Err(AssertionError::ContractInvalid)
+        );
+    }
 }
 
 #[test]
